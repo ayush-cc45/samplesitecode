@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velvet Bean Cafe | Premium Coffee Experience</title>
+    <meta name="description" content="Experience the perfect brew at Velvet Bean Cafe - Where taste meets comfort">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cafe-black': '#0a0a0a',
+                        'cafe-dark': '#111111',
+                        'cafe-green': '#22c55e',
+                        'cafe-green-dark': '#16a34a',
+                        'cafe-green-neon': '#4ade80',
+                        'cafe-gray': '#a1a1aa',
+                        'cafe-gray-dark': '#71717a',
+                    },
+                    fontFamily: {
+                        'playfair': ['Playfair Display', 'serif'],
+                        'outfit': ['Outfit', 'sans-serif'],
+                        'cormorant': ['Cormorant Garamond', 'serif'],
+                    },
+                    boxShadow: {
+                        'glow': '0 0 30px rgba(34, 197, 94, 0.3)',
+                        'glow-lg': '0 0 50px rgba(34, 197, 94, 0.4)',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 20px rgba(34, 197, 94, 0.3)' },
+                            '50%': { boxShadow: '0 0 40px rgba(34, 197, 94, 0.6)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #22c55e 0%, #4ade80 50%, #22c55e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass-card {
+            background: rgba(17, 17, 17, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(34, 197, 94, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: #0a0a0a;
+            font-weight: 600;
+            padding: 16px 32px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #22c55e;
+            font-weight: 600;
+            padding: 16px 32px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 2px solid #22c55e;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(34, 197, 94, 0.1);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #ffffff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #22c55e;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link:hover {
+            color: #22c55e;
+        }
+
+        .hero-canvas {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            min-width: 300px;
+            min-height: 300px;
+            z-index: 1;
+            opacity: 0.9;
+        }
+
+        .section-padding {
+            padding: 120px 0;
+        }
+
+        @media (max-width: 768px) {
+            .section-padding {
+                padding: 80px 0;
+            }
+            .hero-canvas {
+                display: none;
+            }
+        }
+
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 16px;
+            position: relative;
+        }
+
+        .gallery-item img {
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-item::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(34, 197, 94, 0);
+            transition: background 0.3s ease;
+        }
+
+        .gallery-item:hover::after {
+            background: rgba(34, 197, 94, 0.2);
+        }
+
+        .testimonial-card {
+            background: linear-gradient(180deg, rgba(17, 17, 17, 0.9) 0%, rgba(10, 10, 10, 0.9) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .testimonial-card:hover {
+            border-color: rgba(34, 197, 94, 0.3);
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .menu-card {
+            background: rgba(17, 17, 17, 0.6);
+            border: 1px solid rgba(34, 197, 94, 0.1);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .menu-card:hover::before {
+            left: 100%;
+        }
+
+        .menu-card:hover {
+            border-color: rgba(34, 197, 94, 0.3);
+            box-shadow: 0 0 40px rgba(34, 197, 94, 0.15);
+            transform: translateY(-8px);
+        }
+
+        .menu-card .absolute {
+            transition: transform 0.3s ease;
+        }
+
+        .menu-card:hover .absolute {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            width: 60px;
+            height: 60px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(37, 211, 102, 0.6);
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            color: #22c55e;
+        }
+
+        .social-icon:hover {
+            background: #22c55e;
+            color: #0a0a0a;
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+        }
+
+        .contact-card {
+            background: rgba(17, 17, 17, 0.8);
+            border: 1px solid rgba(34, 197, 94, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-card:hover {
+            border-color: rgba(34, 197, 94, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .steam {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 60px;
+            background: radial-gradient(ellipse, rgba(255,255,255,0.3) 0%, transparent 70%);
+            animation: steam 2s ease-out infinite;
+            opacity: 0;
+        }
+
+        .steam:nth-child(2) {
+            left: 40%;
+            animation-delay: 0.3s;
+        }
+
+        .steam:nth-child(3) {
+            left: 60%;
+            animation-delay: 0.6s;
+        }
+
+        @keyframes steam {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(0) scale(1);
+            }
+            50% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-40px) scale(2);
+            }
+        }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .parallax-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #22c55e;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: particle-float 15s infinite;
+        }
+
+        @keyframes particle-float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translateY(-100px) translateX(50px);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-200px) translateX(-30px);
+                opacity: 0.3;
+            }
+            75% {
+                transform: translateY(-300px) translateX(20px);
+                opacity: 0.1;
+            }
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateX(-50%) translateY(0);
+            }
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+    </style>
+</head>
+<body class="bg-cafe-black text-white">
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cafe-green to-cafe-green-dark flex items-center justify-center">
+                        <svg class="w-6 h-6 text-black" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M2,21H20V19H2M20,8H18V5H20M20,3H4V13A4,4 0 0,0 8,17H14A4,4 0 0,0 18,13V10H20A2,2 0 0,0 22,8V5C22,3.89 21.1,3 20,3Z"/>
+                        </svg>
+                    </div>
+                    <span class="font-playfair text-xl font-semibold">Velvet Bean</span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="nav-link active">Home</a>
+                    <a href="#menu" class="nav-link">Menu</a>
+                    <a href="#about" class="nav-link">About</a>
+                    <a href="#gallery" class="nav-link">Gallery</a>
+                    <a href="#testimonials" class="nav-link">Reviews</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="hidden md:block">
+                    <a href="#contact" class="btn-primary">Visit Us</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden text-white p-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="mobile-menu fixed inset-0 z-40 bg-cafe-black/95 backdrop-blur-lg md:hidden pointer-events-none">
+        <div class="flex flex-col items-center justify-center h-full gap-8">
+            <a href="#home" class="nav-link text-2xl">Home</a>
+            <a href="#menu" class="nav-link text-2xl">Menu</a>
+            <a href="#about" class="nav-link text-2xl">About</a>
+            <a href="#gallery" class="nav-link text-2xl">Gallery</a>
+            <a href="#testimonials" class="nav-link text-2xl">Reviews</a>
+            <a href="#contact" class="nav-link text-2xl">Contact</a>
+            <button id="close-menu" class="absolute top-6 right-6 text-white p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center overflow-hidden">
+        <!-- Parallax Background -->
+        <div class="parallax-bg">
+            <div class="particle" style="top: 20%; left: 10%;"></div>
+            <div class="particle" style="top: 40%; left: 80%; animation-delay: 2s;"></div>
+            <div class="particle" style="top: 60%; left: 30%; animation-delay: 4s;"></div>
+            <div class="particle" style="top: 80%; left: 70%; animation-delay: 6s;"></div>
+            <div class="particle" style="top: 30%; left: 50%; animation-delay: 8s;"></div>
+        </div>
+
+        <!-- 3D Canvas -->
+        <div class="hero-canvas" id="hero-canvas"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-32 md:py-0">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="hero-content">
+                    <h1 class="font-playfair text-5xl md:text-7xl font-bold leading-tight mb-6">
+                        Experience the <span class="gradient-text">Perfect Brew</span>
+                    </h1>
+                    <p class="font-cormorant text-xl md:text-2xl text-cafe-gray mb-8 max-w-lg">
+                        Where taste meets comfort. Savor artisan coffees in an atmosphere crafted for conversation and connection.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#contact" class="btn-primary">Visit Us</a>
+                        <a href="#menu" class="btn-secondary">View Menu</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="scroll-indicator">
+            <svg class="w-6 h-6 text-cafe-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Featured Menu Section -->
+    <section id="menu" class="section-padding" style="background-color: #111111;">
+        <!-- Background decoration -->
+        <div style="position: absolute; inset: 0; opacity: 0.05; pointer-events: none;">
+            <div style="position: absolute; top: 10%; left: 0; width: 300px; height: 300px; background: #22c55e; border-radius: 50%; filter: blur(80px);"></div>
+            <div style="position: absolute; bottom: 10%; right: 0; width: 300px; height: 300px; background: #22c55e; border-radius: 50%; filter: blur(80px);"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6" style="position: relative; z-index: 10;">
+            <div class="text-center mb-16">
+                <span style="color: #22c55e; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 3px;">Our Specialties</span>
+                <h2 class="font-playfair" style="font-size: 48px; font-weight: bold; margin-top: 16px; color: white;">Featured Menu</h2>
+                <p style="color: #a1a1aa; margin-top: 16px; max-width: 600px; margin-left: auto; margin-right: auto;">Discover our carefully curated selection of premium coffees and delicious treats</p>
+            </div>
+
+            <!-- Drinks Section - Swipeable -->
+            <div style="margin-bottom: 80px;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 32px;">
+                    <div style="flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(34,197,94,0.5));"></div>
+                    <h3 class="font-playfair" style="font-size: 24px; font-weight: 600; color: white; white-space: nowrap;">Signature Drinks</h3>
+                    <div style="flex: 1; height: 1px; background: linear-gradient(270deg, transparent, rgba(34,197,94,0.5));"></div>
+                </div>
+                
+                <!-- Swipeable Drinks Cards -->
+                <div style="display: flex; gap: 20px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: #22c55e #1a1a1a; -webkit-overflow-scrolling: touch;">
+                    <!-- Espresso -->
+                    <div style="min-width: 280px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; overflow: hidden; flex-shrink: 0;">
+                        <div style="height: 180px; overflow: hidden; position: relative;">
+                            <img src="https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=400&h=300&fit=crop" 
+                                 alt="Espresso" 
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                            <div style="position: absolute; bottom: 12px; left: 12px; background: #22c55e; color: black; font-size: 12px; font-weight: bold; padding: 4px 12px; border-radius: 20px;">Bestseller</div>
+                        </div>
+                        <div style="padding: 20px;">
+                            <h4 style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: white;">Signature Espresso</h4>
+                            <p style="color: #a1a1aa; font-size: 14px; margin-top: 4px;">Rich & Bold</p>
+                        </div>
+                    </div>
+
+                    <!-- Vanilla Latte -->
+                    <div style="min-width: 280px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; overflow: hidden; flex-shrink: 0;">
+                        <div style="height: 180px; overflow: hidden; position: relative;">
+                            <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=300&fit=crop" 
+                                 alt="Vanilla Latte" 
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div style="padding: 20px;">
+                            <h4 style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: white;">Velvet Vanilla Latte</h4>
+                            <p style="color: #a1a1aa; font-size: 14px; margin-top: 4px;">Smooth & Creamy</p>
+                        </div>
+                    </div>
+
+                    <!-- Cold Brew -->
+                    <div style="min-width: 280px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; overflow: hidden; flex-shrink: 0;">
+                        <div style="height: 180px; overflow: hidden; position: relative;">
+                            <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop" 
+                                 alt="Cold Brew" 
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div style="padding: 20px;">
+                            <h4 style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: white;">Signature Cold Brew</h4>
+                            <p style="color: #a1a1aa; font-size: 14px; margin-top: 4px;">Smooth & Refreshing</p>
+                        </div>
+                    </div>
+
+                    <!-- Cappuccino -->
+                    <div style="min-width: 280px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; overflow: hidden; flex-shrink: 0;">
+                        <div style="height: 180px; overflow: hidden; position: relative;">
+                            <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=300&fit=crop" 
+                                 alt="Cappuccino" 
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div style="padding: 20px;">
+                            <h4 style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: white;">Classic Cappuccino</h4>
+                            <p style="color: #a1a1aa; font-size: 14px; margin-top: 4px;">Frothy & Rich</p>
+                        </div>
+                    </div>
+
+                    <!-- Mocha -->
+                    <div style="min-width: 280px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; overflow: hidden; flex-shrink: 0;">
+                        <div style="height: 180px; overflow: hidden; position: relative;">
+                            <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=300&fit=crop" 
+                                 alt="Mocha" 
+                                 style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div style="padding: 20px;">
+                            <h4 style="font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: white;">Chocolate Mocha</h4>
+                            <p style="color: #a1a1aa; font-size: 14px; margin-top: 4px;">Rich & Indulgent</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Food Section - Swipeable -->
+            <div>
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 32px;">
+                    <div style="flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(34,197,94,0.5));"></div>
+                    <h3 class="font-playfair" style="font-size: 24px; font-weight: 600; color: white; white-space: nowrap;">Fresh Bakery & Food</h3>
+                    <div style="flex: 1; height: 1px; background: linear-gradient(270deg, transparent, rgba(34,197,94,0.5));"></div>
+                </div>
+                
+                <!-- Swipeable Menu Cards -->
+                <div style="display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: thin; scrollbar-color: #22c55e #1a1a1a;">
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🥐</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Croissant</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🥑</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Avocado Toast</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🧁</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Blueberry Muffin</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🥪</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Club Sandwich</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🥯</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Artisan Bagel</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🥗</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Garden Salad</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🍪</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Choco Cookie</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🧁</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Fudge Brownie</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🥞</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Pancakes</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🍞</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">French Toast</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🧇</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Belgian Waffles</h4>
+                    </div>
+                    <div style="min-width: 140px; background: #1a1a1a; border: 1px solid rgba(34,197,94,0.3); border-radius: 16px; padding: 20px 16px; text-align: center; transition: all 0.3s; cursor: pointer; flex-shrink: 0;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center;"><span style="font-size: 24px;">🍰</span></div>
+                        <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 600; color: white;">Cheesecake</h4>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center" style="margin-top: 48px;">
+                <a href="#" style="background: transparent; color: #22c55e; font-weight: 600; padding: 16px 32px; border-radius: 8px; border: 2px solid #22c55e; text-decoration: none; display: inline-block;">View Full Menu</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section-padding bg-cafe-black relative overflow-hidden">
+        <div class="absolute inset-0 opacity-5">
+            <div class="absolute top-0 left-0 w-96 h-96 bg-cafe-green rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 bg-cafe-green rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="about-content">
+                    <span class="text-cafe-green text-sm font-semibold uppercase tracking-widest">Our Story</span>
+                    <h2 class="font-playfair text-4xl md:text-5xl font-bold mt-4 mb-6">A Passion for Perfect Coffee</h2>
+                    <p class="text-cafe-gray text-lg mb-6 leading-relaxed">
+                        Founded in 2015, Velvet Bean Cafe began with a simple mission: to bring exceptional coffee to our community. What started as a small corner shop has become a beloved gathering place for coffee enthusiasts.
+                    </p>
+                    <p class="text-cafe-gray text-lg mb-8 leading-relaxed">
+                        We source our beans from sustainable farms around the world, roast them locally, and brew each cup with precision and care. Every visit to Velvet Bean is an experience crafted with love.
+                    </p>
+                    <div class="grid grid-cols-3 gap-6 mb-8">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-cafe-green-neon">10+</div>
+                            <div class="text-cafe-gray text-sm">Years Experience</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-cafe-green-neon">50K+</div>
+                            <div class="text-cafe-gray text-sm">Happy Customers</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-cafe-green-neon">15+</div>
+                            <div class="text-cafe-gray text-sm">Awards Won</div>
+                        </div>
+                    </div>
+                    <a href="#contact" class="btn-primary">Visit Our Location</a>
+                </div>
+                
+                <div class="about-image relative">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=700&fit=crop" 
+                             alt="Coffee shop interior" 
+                             class="rounded-2xl w-full"
+                             loading="lazy">
+                        <div class="absolute -bottom-6 -left-6 bg-cafe-dark p-6 rounded-xl border border-cafe-green/20">
+                            <div class="flex items-center gap-4">
+                                <div class="w-12 h-12 bg-cafe-green rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-black" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-semibold">100% Organic</div>
+                                    <div class="text-cafe-gray text-sm">Sustainably Sourced</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="section-padding bg-cafe-dark">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span class="text-cafe-green text-sm font-semibold uppercase tracking-widest">Our Space</span>
+                <h2 class="font-playfair text-4xl md:text-5xl font-bold mt-4">Gallery</h2>
+                <p class="text-cafe-gray mt-4 max-w-2xl mx-auto">Take a visual journey through our beautiful cafe space</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div class="gallery-item col-span-2 row-span-2">
+                    <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&h=600&fit=crop" 
+                         alt="Cafe interior" 
+                         class="w-full h-full object-cover"
+                         loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=400&h=300&fit=crop" 
+                         alt="Coffee preparation" 
+                         class="w-full h-48 object-cover"
+                         loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&h=300&fit=crop" 
+                         alt="Latte art" 
+                         class="w-full h-48 object-cover"
+                         loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=400&h=300&fit=crop" 
+                         alt="Coffee beans" 
+                         class="w-full h-48 object-cover"
+                         loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=400&h=300&fit=crop" 
+                         alt="Outdoor seating" 
+                         class="w-full h-48 object-cover"
+                         loading="lazy">
+                </div>
+                <div class="gallery-item col-span-2">
+                    <img src="https://images.unsplash.com/photo-1453614512568-c4024d13c247?w=800&h=300&fit=crop" 
+                         alt="Cafe scene" 
+                         class="w-full h-48 object-cover"
+                         loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" style="padding: 100px 0; background-color: #0a0a0a;">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <span style="color: #22c55e; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 3px;">Testimonials</span>
+                <h2 class="font-playfair" style="font-size: 48px; font-weight: bold; margin-top: 16px; color: white;">What Our Guests Say</h2>
+                <p style="color: #a1a1aa; margin-top: 16px; max-width: 600px; margin-left: auto; margin-right: auto;">Don't just take our word for it - hear from our wonderful customers</p>
+            </div>
+
+            <!-- Vertical Stacked Testimonials -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                <!-- Testimonial 1 -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 32px;">
+                    <div style="display: flex; gap: 4px; margin-bottom: 16px;">
+                        <span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span>
+                    </div>
+                    <p style="color: #a1a1aa; margin-bottom: 20px; font-style: italic; line-height: 1.6;">"The best coffee in town! The atmosphere is incredible and the staff makes you feel right at home. Their vanilla latte is absolutely divine."</p>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #16a34a); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: black;">SM</div>
+                        <div>
+                            <div style="font-weight: 600; color: white;">Sarah Mitchell</div>
+                            <div style="color: #71717a; font-size: 14px;">Coffee Enthusiast</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 2 -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 32px;">
+                    <div style="display: flex; gap: 4px; margin-bottom: 16px;">
+                        <span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span>
+                    </div>
+                    <p style="color: #a1a1aa; margin-bottom: 20px; font-style: italic; line-height: 1.6;">"I've been coming here for 3 years now. The consistency of their coffee is amazing and the staff remembers my name. Truly a neighborhood gem!"</p>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #16a34a); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: black;">JL</div>
+                        <div>
+                            <div style="font-weight: 600; color: white;">James Lewis</div>
+                            <div style="color: #71717a; font-size: 14px;">Regular Customer</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 3 -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 32px;">
+                    <div style="display: flex; gap: 4px; margin-bottom: 16px;">
+                        <span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span>
+                    </div>
+                    <p style="color: #a1a1aa; margin-bottom: 20px; font-style: italic; line-height: 1.6;">"Perfect place for remote work! Great WiFi, comfortable seating, and the cold brew is the best I've had. The staff is always friendly."</p>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #16a34a); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: black;">ER</div>
+                        <div>
+                            <div style="font-weight: 600; color: white;">Emily Rodriguez</div>
+                            <div style="color: #71717a; font-size: 14px;">Remote Worker</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 4 -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 32px;">
+                    <div style="display: flex; gap: 4px; margin-bottom: 16px;">
+                        <span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span>
+                    </div>
+                    <p style="color: #a1a1aa; margin-bottom: 20px; font-style: italic; line-height: 1.6;">"Amazing pastries and the best cappuccino in the city. The cozy ambiance makes it my go-to spot for morning coffee. Highly recommended!"</p>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #16a34a); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: black;">MK</div>
+                        <div>
+                            <div style="font-weight: 600; color: white;">Michael Kim</div>
+                            <div style="color: #71717a; font-size: 14px;">Food Blogger</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testimonial 5 -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 32px;">
+                    <div style="display: flex; gap: 4px; margin-bottom: 16px;">
+                        <span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span><span style="color: #22c55e;">★</span>
+                    </div>
+                    <p style="color: #a1a1aa; margin-bottom: 20px; font-style: italic; line-height: 1.6;">"This place feels like home. The staff is warm, the coffee is exceptional, and they have the best blueberry muffins I've ever tasted!"</p>
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #22c55e, #16a34a); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; color: black;">LW</div>
+                        <div>
+                            <div style="font-weight: 600; color: white;">Lisa Wong</div>
+                            <div style="color: #71717a; font-size: 14px;">Designer</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-16 md:py-24" style="background-color: #111111;">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="text-center mb-16 px-4">
+                <span style="color: #22c55e; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 3px;">Get In Touch</span>
+                <h2 class="font-playfair md:text-5xl" style="font-size: 36px; font-weight: bold; margin-top: 16px; color: white;">Contact Us</h2>
+                <p style="color: #a1a1aa; margin-top: 16px; max-width: 500px; margin-left: auto; margin-right: auto;">We'd love to hear from you. Visit us or reach out anytime</p>
+            </div>
+
+            <!-- Contact Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5" style="margin-bottom: 40px;">
+                <!-- Address -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 24px; text-align: center;">
+                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                        <svg style="width: 24px; height: 24px; color: black;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-weight: 600; color: white; margin-bottom: 8px;">Address</h3>
+                    <p style="color: #a1a1aa; font-size: 14px; line-height: 1.5;">456 Brew Street<br>Brooklyn, NY 11201</p>
+                </div>
+
+                <!-- Phone -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 24px; text-align: center;">
+                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                        <svg style="width: 24px; height: 24px; color: black;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-weight: 600; color: white; margin-bottom: 8px;">Phone</h3>
+                    <p style="color: #a1a1aa; font-size: 14px;">+1 (718) 555-9876</p>
+                </div>
+
+                <!-- Email -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 24px; text-align: center;">
+                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                        <svg style="width: 24px; height: 24px; color: black;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-weight: 600; color: white; margin-bottom: 8px;">Email</h3>
+                    <p style="color: #a1a1aa; font-size: 14px;">hello@velvetbean.co</p>
+                </div>
+
+                <!-- Hours -->
+                <div style="background: #1a1a1a; border: 1px solid rgba(34,197,94,0.2); border-radius: 16px; padding: 24px; text-align: center;">
+                    <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #22c55e, #16a34a); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                        <svg style="width: 24px; height: 24px; color: black;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-weight: 600; color: white; margin-bottom: 8px;">Hours</h3>
+                    <p style="color: #a1a1aa; font-size: 14px; line-height: 1.5;">Mon-Fri: 7AM-9PM<br>Sat-Sun: 8AM-10PM</p>
+                </div>
+            </div>
+
+            <!-- Map -->
+            <div style="border-radius: 20px; overflow: hidden; border: 1px solid rgba(34,197,94,0.3);">
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3024.803417092427!2d-74.00361368459513!3d40.69880097933359!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c257401f4e4d93%3A0x924046044d2a1e3!2sBrooklyn%20Bridge%20Park!5e0!3m2!1sen!2sus!4v1234567890"
+                    width="100%" 
+                    height="250"
+                    style="border:0; min-height: 250px;"
+                    class="md:h-[350px]"
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-cafe-black py-16 border-t border-cafe-green/10">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <!-- Brand -->
+                <div class="md:col-span-2">
+                    <a href="#" class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-cafe-green to-cafe-green-dark flex items-center justify-center">
+                            <svg class="w-6 h-6 text-black" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M2,21H20V19H2M20,8H18V5H20M20,3H4V13A4,4 0 0,0 8,17H14A4,4 0 0,0 18,13V10H20A2,2 0 0,0 22,8V5C22,3.89 21.1,3 20,3Z"/>
+                            </svg>
+                        </div>
+                        <span class="font-playfair text-xl font-semibold">Velvet Bean</span>
+                    </a>
+                    <p class="text-cafe-gray mb-6 max-w-md">Experience the perfect brew in our premium cafe. Where every cup tells a story and every visit feels like home.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="social-icon">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="social-icon">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h3 class="font-semibold text-lg mb-4">Quick Links</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-cafe-gray hover:text-cafe-green transition-colors">Home</a></li>
+                        <li><a href="#menu" class="text-cafe-gray hover:text-cafe-green transition-colors">Menu</a></li>
+                        <li><a href="#about" class="text-cafe-gray hover:text-cafe-green transition-colors">About Us</a></li>
+                        <li><a href="#gallery" class="text-cafe-gray hover:text-cafe-green transition-colors">Gallery</a></li>
+                        <li><a href="#testimonials" class="text-cafe-gray hover:text-cafe-green transition-colors">Reviews</a></li>
+                        <li><a href="#contact" class="text-cafe-gray hover:text-cafe-green transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h3 class="font-semibold text-lg mb-4">Contact</h3>
+                    <ul class="space-y-3 text-cafe-gray">
+                        <li>123 Coffee Lane, Downtown</li>
+                        <li>New York, NY 10001</li>
+                        <li>+1 (555) 123-4567</li>
+                        <li>hello@velvetbeancafe.com</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-cafe-green/10 pt-8 text-center text-cafe-gray-dark">
+                <p>&copy; 2024 Velvet Bean Cafe. All rights reserved. Crafted with passion for coffee lovers.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/15551234567" target="_blank" class="whatsapp-float">
+        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+    </a>
+
+    <!-- Three.js 3D Coffee Cup -->
+    <script>
+        // Initialize Three.js
+        const initThreeJS = () => {
+            const container = document.getElementById('hero-canvas');
+            if (!container) return;
+
+            // Wait for container to have proper dimensions
+            const getContainerDimensions = () => {
+                const width = container.offsetWidth || 400;
+                const height = container.offsetHeight || 400;
+                return { width, height };
+            };
+
+            let { width, height } = getContainerDimensions();
+            
+            // Retry getting dimensions if they're 0
+            if (width === 0 || height === 0) {
+                setTimeout(() => {
+                    const dims = getContainerDimensions();
+                    width = dims.width || 400;
+                    height = dims.height || 400;
+                }, 100);
+            }
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
+            
+            const renderer = new THREE.WebGLRenderer({ 
+                alpha: true, 
+                antialias: true,
+                powerPreference: "high-performance"
+            });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0x22c55e, 1);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            const pointLight = new THREE.PointLight(0x4ade80, 0.8);
+            pointLight.position.set(-5, 3, 2);
+            scene.add(pointLight);
+
+            // Coffee Cup Group
+            const cupGroup = new THREE.Group();
+
+            // Cup body (cylinder)
+            const cupGeometry = new THREE.CylinderGeometry(1.2, 1, 2, 32);
+            const cupMaterial = new THREE.MeshPhongMaterial({
+                color: 0x1a1a1a,
+                shininess: 100,
+                specular: 0x22c55e
+            });
+            const cup = new THREE.Mesh(cupGeometry, cupMaterial);
+            cupGroup.add(cup);
+
+            // Cup rim
+            const rimGeometry = new THREE.TorusGeometry(1.2, 0.08, 16, 32);
+            const rimMaterial = new THREE.MeshPhongMaterial({
+                color: 0x22c55e,
+                emissive: 0x22c55e,
+                emissiveIntensity: 0.3
+            });
+            const rim = new THREE.Mesh(rimGeometry, rimMaterial);
+            rim.rotation.x = Math.PI / 2;
+            rim.position.y = 1;
+            cupGroup.add(rim);
+
+            // Cup handle
+            const handleCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(1.2, 0.5, 0),
+                new THREE.Vector3(1.8, 0.5, 0),
+                new THREE.Vector3(1.8, -0.3, 0),
+                new THREE.Vector3(1.2, -0.3, 0)
+            ]);
+            const handleGeometry = new THREE.TubeGeometry(handleCurve, 20, 0.1, 8, false);
+            const handleMaterial = new THREE.MeshPhongMaterial({
+                color: 0x1a1a1a,
+                shininess: 100
+            });
+            const handle = new THREE.Mesh(handleGeometry, handleMaterial);
+            cupGroup.add(handle);
+
+            // Coffee surface
+            const coffeeGeometry = new THREE.CircleGeometry(1.1, 32);
+            const coffeeMaterial = new THREE.MeshPhongMaterial({
+                color: 0x3d2314,
+                shininess: 50
+            });
+            const coffee = new THREE.Mesh(coffeeGeometry, coffeeMaterial);
+            coffee.rotation.x = -Math.PI / 2;
+            coffee.position.y = 0.8;
+            cupGroup.add(coffee);
+
+            // Steam particles
+            const steamParticles = [];
+            for (let i = 0; i < 20; i++) {
+                const steamGeometry = new THREE.SphereGeometry(0.05, 8, 8);
+                const steamMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffffff,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                const steam = new THREE.Mesh(steamGeometry, steamMaterial);
+                steam.position.set(
+                    (Math.random() - 0.5) * 0.8,
+                    1 + Math.random() * 2,
+                    (Math.random() - 0.5) * 0.8
+                );
+                steam.userData = {
+                    speed: 0.01 + Math.random() * 0.02,
+                    offset: Math.random() * Math.PI * 2
+                };
+                steamParticles.push(steam);
+                cupGroup.add(steam);
+            }
+
+            // Saucer
+            const saucerGeometry = new THREE.CylinderGeometry(1.8, 1.5, 0.15, 32);
+            const saucerMaterial = new THREE.MeshPhongMaterial({
+                color: 0x1a1a1a,
+                shininess: 100
+            });
+            const saucer = new THREE.Mesh(saucerGeometry, saucerMaterial);
+            saucer.position.y = -1.1;
+            cupGroup.add(saucer);
+
+            scene.add(cupGroup);
+
+            // Position camera
+            camera.position.set(3, 2, 5);
+            camera.lookAt(0, 0, 0);
+
+            // Animation
+            let time = 0;
+            const animate = () => {
+                requestAnimationFrame(animate);
+                time += 0.01;
+
+                // Gentle rotation
+                cupGroup.rotation.y = Math.sin(time * 0.5) * 0.3;
+                
+                // Floating animation
+                cupGroup.position.y = Math.sin(time) * 0.1;
+
+                // Steam animation
+                steamParticles.forEach((steam, i) => {
+                    steam.position.y += steam.userData.speed;
+                    steam.position.x += Math.sin(time * 2 + steam.userData.offset) * 0.005;
+                    steam.material.opacity = 0.3 * (1 - (steam.position.y - 1) / 2.5);
+                    
+                    if (steam.position.y > 3.5) {
+                        steam.position.y = 1;
+                        steam.material.opacity = 0.3;
+                    }
+                });
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Handle resize
+            const handleResize = () => {
+                const width = container.offsetWidth || 400;
+                const height = container.offsetHeight || 400;
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height);
+            };
+            window.addEventListener('resize', handleResize);
+            
+            // Initial resize call to ensure proper sizing
+            setTimeout(handleResize, 100);
+        };
+
+        // Initialize GSAP Animations
+        const initGSAP = () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hero content animation
+            gsap.from('.hero-content', {
+                duration: 1.2,
+                y: 50,
+                opacity: 0,
+                ease: 'power3.out',
+                delay: 0.5
+            });
+
+            // Menu cards stagger animation - Drinks (3 large cards)
+            gsap.from('#menu .mb-20 .grid .menu-card', {
+                scrollTrigger: {
+                    trigger: '#menu',
+                    start: 'top 75%'
+                },
+                duration: 0.8,
+                y: 80,
+                opacity: 0,
+                stagger: 0.2,
+                ease: 'power3.out'
+            });
+
+            // Menu cards stagger animation - Food (smaller grid)
+            gsap.from('#menu .grid.grid-cols-2 .menu-card, #menu .grid.grid-cols-4 .menu-card, #menu .grid.grid-cols-6 .menu-card', {
+                scrollTrigger: {
+                    trigger: '#menu .grid.grid-cols-2, #menu .grid.grid-cols-4, #menu .grid.grid-cols-6',
+                    start: 'top 80%'
+                },
+                duration: 0.6,
+                scale: 0.8,
+                opacity: 0,
+                stagger: 0.08,
+                ease: 'back.out(1.7)',
+                delay: 0.3
+            });
+
+            // Menu cards hover glow animation
+            gsap.utils.toArray('.menu-card').forEach((card, i) => {
+                card.addEventListener('mouseenter', () => {
+                    gsap.to(card, {
+                        duration: 0.3,
+                        boxShadow: '0 0 40px rgba(34, 197, 94, 0.25)',
+                        ease: 'power2.out'
+                    });
+                });
+                card.addEventListener('mouseleave', () => {
+                    gsap.to(card, {
+                        duration: 0.3,
+                        boxShadow: 'none',
+                        ease: 'power2.out'
+                    });
+                });
+            });
+
+            // About section
+            gsap.from('.about-content', {
+                scrollTrigger: {
+                    trigger: '#about',
+                    start: 'top 70%'
+                },
+                duration: 1,
+                x: -60,
+                opacity: 0,
+                ease: 'power3.out'
+            });
+
+            gsap.from('.about-image', {
+                scrollTrigger: {
+                    trigger: '#about',
+                    start: 'top 70%'
+                },
+                duration: 1,
+                x: 60,
+                opacity: 0,
+                ease: 'power3.out'
+            });
+
+            // Gallery
+            gsap.from('.gallery-item', {
+                scrollTrigger: {
+                    trigger: '#gallery',
+                    start: 'top 70%'
+                },
+                duration: 0.8,
+                y: 40,
+                opacity: 0,
+                stagger: 0.1,
+                ease: 'power3.out'
+            });
+
+            // Testimonials
+            gsap.from('.testimonial-card', {
+                scrollTrigger: {
+                    trigger: '#testimonials',
+                    start: 'top 70%'
+                },
+                duration: 0.8,
+                y: 50,
+                opacity: 0,
+                stagger: 0.2,
+                ease: 'power3.out'
+            });
+
+            // Contact cards
+            gsap.from('.contact-card', {
+                scrollTrigger: {
+                    trigger: '#contact',
+                    start: 'top 70%'
+                },
+                duration: 0.6,
+                y: 30,
+                opacity: 0,
+                stagger: 0.1,
+                ease: 'power3.out'
+            });
+
+            // Parallax effect on hero
+            gsap.to('.parallax-bg', {
+                scrollTrigger: {
+                    trigger: '#home',
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 1
+                },
+                y: 100
+            });
+        };
+
+        // Navigation scroll effect
+        const handleNavScroll = () => {
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.style.background = 'rgba(10, 10, 10, 0.95)';
+                    navbar.style.backdropFilter = 'blur(10px)';
+                    navbar.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.3)';
+                } else {
+                    navbar.style.background = 'transparent';
+                    navbar.style.backdropFilter = 'none';
+                    navbar.style.boxShadow = 'none';
+                }
+            });
+        };
+
+        // Mobile menu toggle
+        const initMobileMenu = () => {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const closeBtn = document.getElementById('close-menu');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = mobileMenu.querySelectorAll('a');
+
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.add('active');
+            });
+
+            closeBtn.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+            });
+
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.remove('active');
+                });
+            });
+        };
+
+        // Active nav link on scroll
+        const initActiveNav = () => {
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (window.scrollY >= sectionTop - 200) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${current}`) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        };
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+            initGSAP();
+            handleNavScroll();
+            initMobileMenu();
+            initActiveNav();
+        });
+    </script>
+</body>
+</html>
